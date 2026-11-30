@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Лабораторна робота №8</title>
+</head>
+<body>
+  <h2>Лабораторна робота №8, варіант 10</h2>
+  <canvas id="drawingCanvas" width="800" height="500" style="border: 1px dashed red"></canvas>
+  <p>Клікніть по полотну</p>
+
+  <script>
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+    let on = false;
+
+    function paint(color = 'blue') {
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // осі через центр (400, 250), поділки кожні 50px
+    function axes() {
+      ctx.fillStyle = 'black';
+      ctx.beginPath();
+      ctx.moveTo(0, 250); ctx.lineTo(800, 250);
+      ctx.moveTo(400, 500); ctx.lineTo(400, 0);
+      for (let i = 50; i < 800; i += 50) {
+        ctx.moveTo(i, 245); ctx.lineTo(i, 255);
+        ctx.fillText((i - 400) / 50, i - 3, 268);
+      }
+      for (let i = 50; i < 500; i += 50) {
+        ctx.moveTo(395, i); ctx.lineTo(405, i);
+        if (i != 250) ctx.fillText((250 - i) / 50, 382, i + 4);
+      }
+      ctx.stroke();
+
+      // стрілки
+      ctx.beginPath();
+      ctx.moveTo(800, 250); ctx.lineTo(788, 244); ctx.lineTo(788, 256);
+      ctx.moveTo(400, 0); ctx.lineTo(394, 12); ctx.lineTo(406, 12);
+      ctx.fill();
+      ctx.fillText('X', 785, 240);
+      ctx.fillText('Y', 412, 12);
+    }
+
+    // чоловічок: квадрат, коло, трикутник
+    function man(x, color) {
+      ctx.beginPath();
+      ctx.rect(x - 25, 150, 50, 50);
+      paint();
+
+      ctx.beginPath();
+      ctx.arc(x, 225, 25, 0, 2 * Math.PI);
+      paint(on ? color : 'blue');
+
+      // трикутник перевертається
+      ctx.save();
+      ctx.translate(x, 275);
+      if (on) ctx.rotate(Math.PI);
+      ctx.beginPath();
+      ctx.moveTo(0, -25); ctx.lineTo(-25, 25); ctx.lineTo(25, 25);
+      ctx.closePath();
+      paint();
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, 800, 500);
+
+      // еліпс зменшується
+      ctx.save();
+      ctx.translate(400, 250);
+      if (on) ctx.scale(0.6, 0.6);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 50, 100, 0, 0, 2 * Math.PI);
+      paint();
+      ctx.restore();
+
+      // прямокутник повертається на 45°
+      ctx.save();
+      ctx.translate(400, 125);
+      if (on) ctx.rotate(Math.PI / 4);
+      ctx.beginPath();
+      ctx.rect(-50, -25, 100, 50);
+      paint();
+      ctx.restore();
+
+      // квадрати роз'їжджаються
+      ctx.beginPath();
+      ctx.rect(on ? 240 : 300, 300, 50, 50);
+      ctx.rect(on ? 510 : 450, 300, 50, 50);
+      paint();
+
+      man(275, 'red');
+      man(525, 'gold');
+
+      axes(); // осі останні, щоб були поверх фігур
+    }
+
+    canvas.onclick = () => { on = !on; draw(); };
+    draw();
+  </script>
+</body>
+</html>
